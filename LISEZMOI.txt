@@ -1,0 +1,90 @@
+DBPOWER · TP08 V1.2 — Serrage contrôlé et allongement des vis
+Application élève, banc ATI-6510 · Bac Pro TIIN · Lycée Alexis de Tocqueville
+=====================================================================
+
+1. INSTALLATION
+---------------
+Décompressez tout le dossier, par exemple dans D:\applications_tiin\TP08,
+à côté de Logiciel_serrage. Gardez index.html, tp08.js, acquisition.js et
+le dossier assets ensemble. Double-cliquez sur Lancer-TP08.cmd.
+L'application fonctionne sans Internet. DBPower V2.3 n'est pas modifié.
+
+2. AVANT LA PREMIÈRE SÉANCE (ENSEIGNANT)
+----------------------------------------
+Espace professeur (bas de la colonne bleue). Code par défaut : TP08.
+Changez-le immédiatement. Le code reste enregistré sur ce poste, dans ce
+navigateur. C'est une protection pédagogique, pas une sécurité informatique.
+Réglages disponibles :
+ • coefficient allongement : 0,00003175 mm/daN (valeur du constructeur) ;
+ • tolérance de retour à l'état initial : 0,005 mm.
+
+3. DÉROULÉ ÉLÈVE
+----------------
+Accueil : noms du binôme, source (Banc réel ou Simulation), Commencer.
+ 1. Préparation : couple final (donné au tableau) et tirage au sort de
+    l'ordre de l'essai 2. Le tirage est figé ; seul l'enseignant peut le
+    refaire. Q1 à Q4 restent sur papier. Les ordres en croix et en étoile
+    sont à trouver par les élèves (Q5) : DBPower les affiche après le visa A.
+ 2. STOP A : visa avec le code enseignant.
+ 3. Essais 1 à 4 (rond, hasard, croix, étoile), une passe au couple final :
+    point zéro (bride desserrée, une seule fois), contrôle de l'état
+    initial, puis « Serre la vis Vx » vis par vis. Relevé de fin d'essai
+    à recopier (allongement et force), desserrage en croix.
+ 4. STOP B : les élèves saisissent étendues, ordre retenu et couples des
+    paliers. L'enseignant peut afficher les valeurs de DBPower pour comparer.
+ 5. Essai 5 : ordre retenu, trois passes à 30 %, 70 % et 100 %.
+ 6. Exploitation : les indicateurs, le graphique et Q13 restent masqués
+    jusqu'au déblocage par l'enseignant (mode vérification).
+ 7. STOP C : visa de fin, rapport imprimable, exports JSON et CSV.
+
+Numérotation des questions : dossier TP08 version 2 (Q1 à Q16, A1 à A11).
+Ordres utilisés : croix 1-5-3-7-2-6-4-8 · étoile 1-4-7-2-5-8-3-6.
+
+4. MESURES
+----------
+Lecture seule : GET http://192.168.0.254:5000/data, une fois par seconde.
+L'application ne commande ni le serrage, ni le vérin, ni le Raspberry Pi.
+Allongement (mm) = (effort − effort au point zéro) en daN × coefficient.
+Calcul en zone élastique de la vis : c'est une valeur calculée, pas mesurée.
+Les indicateurs sont calculés sur les valeurs arrondies au millième,
+comme les élèves les lisent.
+
+Contrôle de la vis serrée : si la vis annoncée ne s'allonge pas (moins de
+0,002 mm) ou si une autre vis s'allonge davantage, l'application demande
+une confirmation et note l'alerte dans le rapport.
+
+Si l'accès direct au banc est bloqué : lancez Lancer-TP08-relais.cmd
+(Python 3 requis), qui ouvre http://127.0.0.1:8766/. Le relais limite
+l'accès au banc à 1 Hz. N'utilisez pas DBPower V2.3 et le TP08 en même
+temps sur le banc.
+
+5. SIMULATION
+-------------
+Mesures fictives, bandeau orange visible en permanence. Les boutons
+« Simulation : serrer » et « Simulation : desserrer » remplacent les gestes.
+Le modèle est volontairement simple : il montre l'intérêt des paliers mais
+ne prédit pas le classement des ordres sur le banc réel.
+
+6. SAUVEGARDE
+-------------
+Le TP en cours est sauvegardé dans le navigateur à chaque étape. Après une
+fermeture, l'accueil propose « Reprendre ». Commencer un nouveau TP range
+l'ancien dans les archives (30 derniers), exportables depuis l'espace
+professeur. Gardez le même navigateur et le même dossier.
+
+7. À VÉRIFIER SUR LE BANC AVANT LA PREMIÈRE SÉANCE
+--------------------------------------------------
+ • correspondance physique des voies V1 à V8 avec le schéma ;
+ • allongement obtenu au couple final (ordre de grandeur, lisibilité) ;
+ • seuils de contrôle (0,002 mm) et de stabilité (0,0015 mm) adaptés au bruit ;
+ • déroulé complet d'un TP par l'enseignant, rapport et exports compris.
+
+8. TABLETTE ANDROID (V1.2)
+--------------------------
+La même application est publiée sur GitHub Pages. Ouverte en https sur une
+tablette, elle fonctionne en mode entraînement (simulation) uniquement :
+Android interdit à une page https de lire le banc en http. Les essais notés
+se font sur le PC du banc. Installation : ouvrir l'adresse dans Chrome, menu
+⋮ > « Ajouter à l'écran d'accueil » (ou « Installer l'application »). Elle
+fonctionne ensuite sans Internet. Le code enseignant se change sur chaque
+tablette (il est enregistré dans la tablette).

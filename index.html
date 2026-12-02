@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DBPower · TP08 — Serrage contrôlé et allongement des vis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1C3D8A">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+:root{--navy:#1C3D8A;--navy2:#26478F;--orange:#EE8A52;--brick:#A6501E;--ink:#1B2540;--muted:#5B6680;--bg:#FBF7F2;--card:#FFFFFF;--line:#E6DDD2;--line2:#D8CFC4;--ok:#3CA06B;--okbg:#E6F4EC;--okink:#17633F;--warnbg:#FFF6EF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px "Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+#app{display:flex;min-height:100vh}
+nav{width:290px;flex:none;background:var(--navy);color:#fff;padding:20px 18px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo-box{background:#fff;border-radius:12px;padding:10px;display:flex;justify-content:center}
+.logo-box img{height:46px;max-width:100%}
+.brand b{display:block;font-size:22px}.brand span{font-size:14px;color:#BFCCEA}
+#steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:15px}
+#steps li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:#DCE4F5}
+#steps li .dot{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid #7F96CC;display:flex;align-items:center;justify-content:center;font-size:13px}
+#steps li.done{color:#BFCCEA}#steps li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+#steps li.current{background:#fff;color:var(--brick);font-weight:700}#steps li.current .dot{background:var(--orange);border-color:var(--orange);color:#fff}
+.nav-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+#conn{display:flex;align-items:center;gap:8px;font-size:14px;color:#DCE4F5}
+#conn i{width:10px;height:10px;border-radius:50%;background:#8899BB;flex:none}
+#conn.ok i{background:#5BD394}#conn.bad i{background:#FF7B6B}#conn.sim i{background:var(--orange)}
+.nav-btn{background:transparent;color:#DCE4F5;border:1px solid #7F96CC;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:15px}
+.nav-foot img{height:62px;align-self:flex-start;background:#fff;border-radius:10px;padding:6px 10px}
+#content{flex:1;min-width:0;display:flex;flex-direction:column}
+#simband{display:none;background:repeating-linear-gradient(135deg,#EE8A52 0 18px,#F29A68 18px 36px);color:#fff;font-weight:700;text-align:center;padding:8px;letter-spacing:.06em}
+body.sim #simband{display:block}
+main{padding:26px 32px;display:flex;flex-direction:column;gap:16px;max-width:1500px;width:100%}
+h1{margin:0;font-size:30px}h1 small{font-weight:400;color:var(--muted);font-size:18px}
+h2{margin:0;font-size:19px}
+.sub{color:var(--muted);font-size:17px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.card.hot{border:2px solid var(--orange)}
+.card.prof{border:2px solid var(--navy)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid-wide{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{border:none;border-radius:12px;padding:14px 22px;font-size:18px;font-weight:700;background:var(--navy);color:#fff}
+.btn.orange{background:var(--orange)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);font-weight:400;font-size:16px;padding:11px 16px}
+.btn.big{font-size:21px;padding:18px 24px}
+.btn.full{width:100%}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted)}
+label.field input,label.field select,.inp{font-size:18px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--ink)}
+.chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;text-align:center;font-size:19px;font-weight:700}
+.chips span{padding:9px 0;border-radius:8px;background:#E8EDF8;color:var(--navy)}
+.chips span.done{background:var(--navy);color:#fff}
+.chips span.now{background:var(--orange);color:#fff}
+.chips span.todo{background:#fff;border:1px solid var(--line2);color:var(--muted)}
+.chips span.unknown{background:#fff;color:#C9B8A6;border:1px dashed #E3B08F}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.choice{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.choice.sel{border:2px solid var(--orange);padding:21px}
+.choice b{font-size:22px}
+.banner{border-radius:18px;padding:20px 26px;display:flex;align-items:center;gap:20px;color:#fff;background:var(--orange)}
+.banner .stop{width:72px;height:72px;flex:none;border-radius:50%;background:#fff;color:#C0392B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:21px}
+.banner b{font-size:28px;display:block}
+.note{background:var(--warnbg);border-radius:12px;padding:12px 14px;color:#7A3A12}
+.note.ok{background:var(--okbg);color:var(--okink)}
+.note.bad{background:#FDECEA;color:#8E2B21}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center}
+th{font-weight:400;color:var(--muted);font-size:14px;padding:6px 4px}
+td{padding:8px 4px;border-top:1px solid #EFE8DF}
+td:first-child,th:first-child{text-align:left}
+tr.cur td{background:var(--warnbg);font-weight:700}
+.big-instr{font-size:36px;font-weight:700;line-height:1.1}
+.big-instr em{font-style:normal;color:var(--orange)}
+ul.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:17px}
+ul.check li{display:flex;gap:10px}
+.flange-wrap svg{width:100%;max-height:440px;display:block}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.badge.ok{background:var(--okbg);color:var(--okink)}
+.badge.warn{background:var(--warnbg);color:var(--brick)}
+#modal{position:fixed;inset:0;background:rgba(16,28,56,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+#modal.open{display:flex}
+#modal .card{width:min(640px,100%);max-height:90vh;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px}
+#report{display:none}
+@media (max-width:1100px){.grid2,.grid-wide,.cards3{grid-template-columns:1fr}nav{width:230px}}
+@media (max-width:900px){
+  #app{flex-direction:column}
+  nav{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px}
+  .logo-box{padding:6px}.logo-box img{height:30px}
+  .brand b{font-size:18px}
+  #steps{flex-direction:row;overflow-x:auto;width:100%;order:5}
+  #steps li{white-space:nowrap;font-size:13px;padding:6px 8px}
+  #steps li:not(.current) .lbl{display:none}
+  .nav-foot{margin:0 0 0 auto;flex-direction:row;align-items:center}
+  .nav-foot img{height:36px}
+  main{padding:16px}
+  h1{font-size:24px}.big-instr{font-size:30px}
+  .chips{font-size:17px}
+}
+.attrib{font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
+@media print{
+  body{background:#fff;font-size:11pt}
+  #app,#modal{display:none!important}
+  #report{display:block}
+  #report h1{font-size:18pt}#report h2{font-size:13pt;margin-top:14pt}
+  #report table{font-size:10pt}#report td,#report th{border:1px solid #999;padding:3pt}
+  #report img{height:40pt}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav>
+    <div class="logo-box"><img src="assets/logo-tiin.png" alt="Bac Pro TIIN"></div>
+    <div class="brand"><b>DBPower · TP08</b><span id="who">Serrage contrôlé et allongement des vis</span></div>
+    <ol id="steps"></ol>
+    <div class="nav-foot">
+      <div id="conn"><i></i><span>Aucune mesure</span></div>
+      <button class="nav-btn" id="profBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Espace professeur</button>
+      <img src="assets/logo-tocqueville.png" alt="Lycée Tocqueville">
+    </div>
+  </nav>
+  <div id="content">
+    <div id="simband">SIMULATION · mesures fictives, le banc n’est pas utilisé</div>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="modal" role="dialog" aria-modal="true"><div class="card" id="modalCard"></div></div>
+<article id="report"></article>
+<script src="acquisition.js"></script>
+<script src="tp08.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

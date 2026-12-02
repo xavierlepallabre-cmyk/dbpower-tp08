@@ -1,0 +1,17 @@
+{
+  "name": "DBPower · TP08 — Serrage contrôlé",
+  "short_name": "TP08 Serrage",
+  "description": "Parcours guidé du TP08 (serrage contrôlé et allongement des vis), Bac Pro TIIN — Lycée Alexis de Tocqueville.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF7F2",
+  "theme_color": "#1C3D8A",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
