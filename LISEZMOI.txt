@@ -1,4 +1,4 @@
-DBPOWER · TP08 V1.2 — Serrage contrôlé et allongement des vis
+DBPOWER · TP08 V1.3 — Serrage contrôlé et allongement des vis
 Application élève, banc ATI-6510 · Bac Pro TIIN · Lycée Alexis de Tocqueville
 =====================================================================
 
@@ -79,12 +79,16 @@ professeur. Gardez le même navigateur et le même dossier.
  • seuils de contrôle (0,002 mm) et de stabilité (0,0015 mm) adaptés au bruit ;
  • déroulé complet d'un TP par l'enseignant, rapport et exports compris.
 
-8. TABLETTE ANDROID (V1.2)
+8. TABLETTE ANDROID (V1.3)
 --------------------------
-La même application est publiée sur GitHub Pages. Ouverte en https sur une
-tablette, elle fonctionne en mode entraînement (simulation) uniquement :
-Android interdit à une page https de lire le banc en http. Les essais notés
-se font sur le PC du banc. Installation : ouvrir l'adresse dans Chrome, menu
-⋮ > « Ajouter à l'écran d'accueil » (ou « Installer l'application »). Elle
-fonctionne ensuite sans Internet. Le code enseignant se change sur chaque
-tablette (il est enregistré dans la tablette).
+La même application est publiée sur GitHub Pages :
+https://xavierlepallabre-cmyk.github.io/dbpower-tp08/
+Installation : ouvrir l'adresse dans Chrome (avec Internet), menu ⋮ >
+« Installer l'application ». Elle fonctionne ensuite sans Internet.
+Banc réel : tablette connectée au Wi-Fi du banc. Au premier essai, Chrome
+demande l'accès aux appareils du réseau local : répondre « Autoriser ».
+En cas de refus : Chrome > ⋮ > Paramètres > Paramètres des sites >
+Réseau local (ou icône à gauche de l'adresse) pour réautoriser.
+Si la tablette ne lit pas le banc, utilisez la simulation ou le PC du banc.
+Une seule application doit lire le banc à la fois.
+Le code enseignant se change sur chaque tablette (enregistré dans la tablette).

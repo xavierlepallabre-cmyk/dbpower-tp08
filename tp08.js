@@ -16,7 +16,7 @@ const ETAPES = [
   ['e4', 'Essai 4 · En étoile', '4'], ['stopB', 'STOP B · visa enseignant', 'B'], ['e5', 'Essai 5 · Paliers', '5'],
   ['exploit', 'Exploitation', 'E'], ['stopC', 'STOP C · fin du TP', 'C']
 ];
-// Sur tablette (page en https), le navigateur interdit l'accès au banc en http : entraînement en simulation.
+// Page en https (tablette, GitHub Pages) : Chrome demande l'autorisation « réseau local » avant de lire le banc.
 const TABLETTE = location.protocol === 'https:';
 const CLE_SESSION = 'TP08.session', CLE_REGLAGES = 'TP08.reglages', CLE_ARCHIVES = 'TP08.archives';
 const SEUIL_STABLE = 0.0015;   // mm, variation maximale sur 3 mesures
@@ -159,7 +159,7 @@ function render() {
 
 function vAccueil() {
   const enCours = S && S.etape !== 'fin' ? S : null;
-  const src = TABLETTE ? 'sim' : vAccueil.source || 'real';
+  const src = vAccueil.source || 'real';
   return `
   <div><h1>Bonjour ! Que voulez-vous faire ?</h1><p class="sub">DBPower vous guide étape par étape, en suivant votre dossier.</p></div>
   ${enCours ? `<div class="card hot"><div class="spread"><div><h2>TP en cours sur ce poste</h2>
@@ -174,11 +174,10 @@ function vAccueil() {
       <label class="field">Apprenti 1<input id="a1" placeholder="Prénom Nom" autocomplete="off"></label>
       <label class="field">Apprenti 2 (laisser vide si seul)<input id="a2" placeholder="Prénom Nom" autocomplete="off"></label>
     </div>
-    ${TABLETTE ? `<div class="note"><b>Sur tablette : mode entraînement (simulation).</b> Les mesures sont fictives. Les essais notés se font sur le PC du banc, avec DBPower TP08.</div>`
-    : `<div class="row"><span class="muted">Source des mesures :</span>
+    <div class="row"><span class="muted">Source des mesures :</span>
       <button class="btn ${src === 'real' ? '' : 'ghost'}" data-act="source" data-v="real">Banc réel</button>
       <button class="btn ${src === 'sim' ? 'orange' : 'ghost'}" data-act="source" data-v="sim">Simulation</button>
-      <span class="muted small">${src === 'sim' ? 'Mesures fictives, pour s’entraîner sans le banc.' : 'Le banc doit être allumé, PC sur son Wi-Fi.'}</span></div>`}
+      <span class="muted small">${src === 'sim' ? 'Mesures fictives, pour s’entraîner sans le banc.' : TABLETTE ? 'Tablette sur le Wi-Fi du banc. Si Chrome demande l’accès aux appareils du réseau local, répondez « Autoriser ».' : 'Le banc doit être allumé, PC sur son Wi-Fi.'}</span></div>
     ${enCours ? '<p class="small muted">Commencer un nouveau TP range le TP en cours dans les archives (espace professeur).</p>' : ''}
     <div class="row"><button class="btn big" data-act="commencer">Commencer le TP08</button><span id="msgAccueil" class="muted"></span></div>
   </div>
@@ -567,7 +566,7 @@ const actions = {
   commencer: () => {
     const a1 = $('a1').value.trim(), a2 = $('a2').value.trim();
     if (!a1) { $('msgAccueil').textContent = 'Indiquez au moins le nom de l’apprenti 1.'; return; }
-    nouvelleSession([a1, a2], TABLETTE ? 'sim' : vAccueil.source || 'real');
+    nouvelleSession([a1, a2], vAccueil.source || 'real');
     surAccueil = false; demarrerAcquisition(); render();
   },
   reprendre: () => { surAccueil = false; demarrerAcquisition(); render(); },

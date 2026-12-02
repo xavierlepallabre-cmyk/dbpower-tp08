@@ -69,7 +69,10 @@ const acquisition = {
         const to = setTimeout(() => ctrl.abort(), 3000);
         try {
           const r = await fetch(viaRelais ? '/api/data' : BANC_URL,
-            {method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ctrl.signal});
+            // targetAddressSpace : depuis une page https (tablette), Chrome demande l'autorisation
+            // « réseau local » et accepte alors la lecture du banc en http (Local Network Access).
+            {method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ctrl.signal,
+             ...(viaRelais ? {} : {targetAddressSpace: 'local'})});
           if (!r.ok) throw Error('HTTP ' + r.status);
           raw = parseBanc(await r.json());
         } finally { clearTimeout(to); }
@@ -77,7 +80,9 @@ const acquisition = {
       this.erreur = '';
     } catch (e) {
       this.erreur = e.name === 'AbortError' ? 'pas de réponse du banc'
-        : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'banc injoignable (Wi-Fi du banc ?)' : (e.message || String(e));
+        : /Failed to fetch|NetworkError|Load failed/i.test(e.message)
+          ? (location.protocol === 'https:' ? 'banc injoignable (Wi-Fi du banc ? accès au réseau local autorisé ?)' : 'banc injoignable (Wi-Fi du banc ?)')
+          : (e.message || String(e));
     }
     if (!this.actif || g !== this.generation) return;
     if (raw) {
