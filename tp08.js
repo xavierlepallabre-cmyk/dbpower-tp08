@@ -18,6 +18,8 @@ const ETAPES = [
 ];
 // Page en https (tablette, GitHub Pages) : Chrome demande l'autorisation « réseau local » avant de lire le banc.
 const TABLETTE = location.protocol === 'https:';
+// Application Android (APK) : la page tourne dans une WebView qui fournit window.DBPowerAndroid.
+const ANDROID = typeof window.DBPowerAndroid === 'object' && window.DBPowerAndroid !== null;
 const CLE_SESSION = 'TP08.session', CLE_REGLAGES = 'TP08.reglages', CLE_ARCHIVES = 'TP08.archives';
 const SEUIL_STABLE = 0.0015;   // mm, variation maximale sur 3 mesures
 const SEUIL_MOUVEMENT = 0.002; // mm, allongement minimal attendu pour la vis serrée
@@ -177,7 +179,7 @@ function vAccueil() {
     <div class="row"><span class="muted">Source des mesures :</span>
       <button class="btn ${src === 'real' ? '' : 'ghost'}" data-act="source" data-v="real">Banc réel</button>
       <button class="btn ${src === 'sim' ? 'orange' : 'ghost'}" data-act="source" data-v="sim">Simulation</button>
-      <span class="muted small">${src === 'sim' ? 'Mesures fictives, pour s’entraîner sans le banc.' : TABLETTE ? 'Tablette sur le Wi-Fi du banc. Si Chrome demande l’accès aux appareils du réseau local, répondez « Autoriser ».' : 'Le banc doit être allumé, PC sur son Wi-Fi.'}</span></div>
+      <span class="muted small">${src === 'sim' ? 'Mesures fictives, pour s’entraîner sans le banc.' : ANDROID ? 'Tablette connectée au Wi-Fi du banc.' : TABLETTE ? 'Tablette sur le Wi-Fi du banc. Si Chrome demande l’accès aux appareils du réseau local, répondez « Autoriser ».' : 'Le banc doit être allumé, PC sur son Wi-Fi.'}</span></div>
     ${enCours ? '<p class="small muted">Commencer un nouveau TP range le TP en cours dans les archives (espace professeur).</p>' : ''}
     <div class="row"><button class="btn big" data-act="commencer">Commencer le TP08</button><span id="msgAccueil" class="muted"></span></div>
   </div>
@@ -507,6 +509,7 @@ function panneauProf() {
 
 // ---------- Exports et rapport ----------
 function telecharger(nom, contenu, type) {
+  if (ANDROID) { window.DBPowerAndroid.enregistrer(nom, contenu, type); return; }
   const url = URL.createObjectURL(new Blob([contenu], {type}));
   const a = document.createElement('a'); a.href = url; a.download = nom; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -544,7 +547,8 @@ function imprimer() {
     <h2>Réponses saisies au STOP B</h2><p>Étendues : ${S.stopB.etendues.map(v => esc(v) || '—').join(' / ')} · ordre retenu : ${S.stopB.ordre ? METHODES[S.stopB.ordre].court : '—'} · paliers : ${S.stopB.paliers.map(v => esc(v) || '—').join(' / ')} N·m</p>
     <h2>Anomalies et événements</h2>${S.journal.filter(j => /anomalie|alerte|zéro|reprendre|quand même/i.test(j.msg)).map(j => `<p>${heure(j.t)} · ${esc(j.msg)}</p>`).join('') || '<p>Aucune.</p>'}
     <p style="font-size:9pt">Allongement calculé à partir de l’effort mesuré (coefficient ${R.coef} mm/daN, zone élastique), compté depuis le point zéro. DBPower lit le banc sans le commander.</p>`;
-  window.print();
+  if (ANDROID) window.DBPowerAndroid.imprimer('TP08 ' + S.apprentis.filter(Boolean).join(' - '));
+  else window.print();
 }
 
 // ---------- Actions ----------

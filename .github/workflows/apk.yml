@@ -1,0 +1,71 @@
+# Fabrique l'application Android (APK) à chaque mise à jour de main
+# et la publie dans la release « apk » du dépôt.
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Copier l'application web dans l'APK
+        run: |
+          mkdir -p android/app/src/main/assets/www/assets
+          cp index.html tp08.js acquisition.js android/app/src/main/assets/www/
+          cp assets/*.png android/app/src/main/assets/www/assets/
+
+      - name: Préparer la clé de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.TP08_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.TP08_KEYSTORE_PASSWORD }}
+        run: |
+          echo "TP08_KEYSTORE_FILE=$RUNNER_TEMP/tp08.keystore" >> "$GITHUB_ENV"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tp08.keystore"
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            echo "TP08_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets TP08_KEYSTORE absents : clé temporaire. Les mises à jour demanderont de désinstaller l'ancienne version."
+            PASS=$(openssl rand -hex 16)
+            echo "::add-mask::$PASS"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/tp08.keystore" -storetype PKCS12 -alias tp08 -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=DBPower TP08 (cle temporaire)"
+            echo "TP08_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          fi
+
+      - name: Construire l'APK
+        run: gradle -p android assembleRelease -PversionCode=${{ github.run_number }} --no-daemon
+
+      - name: Renommer
+        run: cp android/app/build/outputs/apk/release/app-release.apk DBPower-TP08.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DBPower-TP08-apk
+          path: DBPower-TP08.apk
+
+      - name: Publier dans la release « apk »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk --cleanup-tag -y || true
+          gh release create apk DBPower-TP08.apk \
+            --title "DBPower TP08 — application Android" \
+            --notes "APK construit automatiquement (build ${{ github.run_number }}, commit ${GITHUB_SHA::7}). Installer sur la tablette : télécharger DBPower-TP08.apk, l'ouvrir, autoriser l'installation depuis cette source si Android le demande."

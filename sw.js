@@ -1,6 +1,6 @@
 // DBPower TP08 — fonctionnement hors ligne (tablette).
 // Changer VERSION à chaque mise à jour pour que les tablettes récupèrent les nouveaux fichiers.
-const VERSION = 'tp08-v1.3';
+const VERSION = 'tp08-v1.4';
 const FICHIERS = ['./', './index.html', './tp08.js', './acquisition.js', './manifest.webmanifest',
   './assets/logo-tiin.png', './assets/logo-tocqueville.png', './assets/icon-192.png', './assets/icon-512.png',
   './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'];

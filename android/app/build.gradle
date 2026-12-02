@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'fr.tocqueville.tiin.tp08'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'fr.tocqueville.tiin.tp08'
+        minSdk 26
+        targetSdk 35
+        versionCode Integer.parseInt((project.findProperty('versionCode') ?: '1').toString())
+        versionName '1.4'
+    }
+
+    // Clé de signature : fournie par le workflow (secret GitHub TP08_KEYSTORE), jamais dans le dépôt.
+    // Avec la même clé, les mises à jour s'installent par-dessus sans effacer les données.
+    signingConfigs {
+        tp08 {
+            storeFile file(System.getenv('TP08_KEYSTORE_FILE') ?: '../tp08.keystore')
+            storeType 'pkcs12'
+            storePassword System.getenv('TP08_KEYSTORE_PASSWORD') ?: ''
+            keyAlias 'tp08'
+            keyPassword System.getenv('TP08_KEYSTORE_PASSWORD') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.tp08
+        }
+        debug {
+            signingConfig signingConfigs.tp08
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

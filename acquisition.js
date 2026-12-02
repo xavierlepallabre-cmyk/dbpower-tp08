@@ -72,7 +72,7 @@ const acquisition = {
             // targetAddressSpace : depuis une page https (tablette), Chrome demande l'autorisation
             // « réseau local » et accepte alors la lecture du banc en http (Local Network Access).
             {method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ctrl.signal,
-             ...(viaRelais ? {} : {targetAddressSpace: 'local'})});
+             ...(location.protocol === 'https:' ? {targetAddressSpace: 'local'} : {})});
           if (!r.ok) throw Error('HTTP ' + r.status);
           raw = parseBanc(await r.json());
         } finally { clearTimeout(to); }

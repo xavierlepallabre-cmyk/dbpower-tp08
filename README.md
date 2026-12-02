@@ -16,9 +16,19 @@ L'application ne commande ni le serrage, ni le vérin, ni le Raspberry Pi du ban
 
 Code enseignant par défaut : `TP08`, à changer dans l'espace professeur (sur chaque poste ou tablette). Notice complète : `LISEZMOI.txt`.
 
+## Application Android (APK) — recommandée pour les tablettes
+
+L'APK lit le banc directement (lecture seule), sans dépendre des réglages de Chrome, et fonctionne sans Internet. Il est fabriqué automatiquement par GitHub Actions à chaque mise à jour de `main` (dossier `android/`, workflow `.github/workflows/apk.yml`) et publié ici :
+
+**https://github.com/xavierlepallabre-cmyk/dbpower-tp08/releases/download/apk/DBPower-TP08.apk**
+
+Installation sur la tablette : télécharger le fichier, l'ouvrir, autoriser l'installation depuis cette source si Android le demande. Les exports (JSON, CSV) vont dans *Téléchargements/DBPower TP08* ; « Imprimer » ouvre l'impression Android (PDF possible).
+
+Signature : la clé est rangée dans les secrets du dépôt (`TP08_KEYSTORE`, `TP08_KEYSTORE_PASSWORD`), jamais dans les fichiers. Avec ces secrets, une nouvelle version s'installe par-dessus l'ancienne sans effacer les TP enregistrés. Sans eux, chaque compilation utilise une clé temporaire.
+
 ## Mise à jour
 
-Après une modification, changer `VERSION` dans `sw.js` pour que les tablettes récupèrent les nouveaux fichiers.
+Après une modification, changer `VERSION` dans `sw.js` (version web) ; l'APK est reconstruit tout seul.
 
 ---
 
